@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pirates Scoreboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>
+/* VOICE occasion: a loud, cheerful game scoreboard for a gym full of kids
+   IDEA a pirate adventure comic: sticker cards with thick ink outlines, treasure podium
+   PICTURE bright sea scene with a bobbing pirate ship, island and sun across the top
+   COLOUR sky blue + sea blue scene, sand yellow ground, ink outlines, flag pink-red and gold
+   TYPE Pirata One for names and headings, Baloo 2 for everything working
+   LAYOUT laptop: scene band with title, entry card overlapping its right; podium + first-on-ship; log. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffe08a,#08233d);--ink:#1b1b3a;--txt:light-dark(#1b1b3a,#f2f6ff);--card:light-dark(#ffffff,#123a5e);--cardink:light-dark(#1b1b3a,#f2f6ff);--mut:light-dark(#5a5470,#b6c6e2);--soft:light-dark(#fff4cc,#0d2e4d);--red:#ef476f;--gold:#ffc300;--silver:#cfd8e3;--bronze:#e0915a;--sea:#0077b6;--teal:#06d6a0;--edge:light-dark(#1b1b3a,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--txt);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(4vw,16px)}
+h1{font:400 clamp(56px,10vw,112px)/.9 "Pirata One",serif;margin:0;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--ink);transform:rotate(-3deg);transform-origin:left}
+h2{font:400 clamp(32px,4vw,44px)/1 "Pirata One",serif;margin:0 0 14px}
+.hero{position:relative;background:linear-gradient(#5ad1ff,#a9ecff 60%);border-bottom:4px solid var(--ink);overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hin{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;padding-block:28px 36px;min-height:440px;align-items:start}
+.tag{display:inline-block;margin-top:16px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 14px;font-weight:700;color:var(--ink);box-shadow:3px 3px 0 var(--ink);transform:rotate(-1.5deg)}
+.card{background:var(--card);color:var(--cardink);border:3px solid var(--edge);border-radius:20px;box-shadow:6px 6px 0 var(--edge);padding:20px}
+.form{display:flex;flex-direction:column;gap:12px;position:relative}
+.form h2{margin:0;font-size:36px}
+label{font-weight:700;display:block;margin-bottom:2px}
+.opt{font-weight:500;color:var(--mut)}
+input{font:600 17px "Baloo 2",sans-serif;min-height:48px;width:100%;padding:0 14px;border-radius:12px;border:3px solid var(--edge);background:var(--soft);color:var(--cardink)}
+select{font:700 17px "Baloo 2",sans-serif;min-height:48px;width:100%;padding:0 14px;border-radius:12px;border:3px solid var(--edge);background:var(--soft);color:var(--cardink)}
+textarea{font:600 17px/1.4 "Baloo 2",sans-serif;width:100%;padding:10px 14px;border-radius:12px;border:3px solid var(--edge);background:var(--soft);color:var(--cardink);resize:vertical}
+select:focus-visible,textarea:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;max-height:220px;overflow:auto}
+.chips li{display:flex;align-items:center;gap:4px;padding:2px 4px 2px 12px;border:3px solid var(--edge);border-radius:999px;background:var(--gold);color:var(--ink);font-weight:700}
+.chips li.sailed{background:var(--teal)}
+.chips button{min-height:32px;width:32px;padding:0;border:0;box-shadow:none;background:transparent;color:var(--ink);font-size:20px;line-height:1}
+.chips button:hover{transform:none;box-shadow:none;color:var(--red)}
+.done{margin:0;padding:10px 12px;border-radius:12px;background:var(--teal);color:var(--ink);font-weight:700}
+.waitmsg{padding-block:28px 40px;font-weight:700;font-size:19px}
+.queue{margin-top:18px}
+.queue h3{margin:0 0 8px;font-size:18px}
+.queue .chips li{padding-right:12px}
+input::placeholder{color:var(--mut);font-weight:500}
+button{font:700 17px "Baloo 2",sans-serif;min-height:48px;padding:0 20px;border-radius:14px;border:3px solid var(--edge);cursor:pointer;background:var(--card);color:var(--cardink);box-shadow:3px 3px 0 var(--edge);transition:transform .08s,box-shadow .08s}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--edge)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.b-red{background:var(--red);color:#fff}
+.b-sm{min-height:38px;padding:0 12px;font-size:15px;box-shadow:2px 2px 0 var(--edge)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{font-size:16px;padding:6px 8px;line-height:1.2;background:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--teal);color:var(--ink)}
+.seg button[aria-pressed=true]#mLeft{background:var(--gold)}
+.err{color:var(--red);font-weight:700;font-size:15px;min-height:1.2em;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sec{padding-block:clamp(28px,4vw,52px)}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;min-height:330px}
+.step{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.who{font:400 clamp(22px,2.6vw,30px)/1.05 "Pirata One",serif;overflow-wrap:anywhere}
+.what{font-weight:700;font-size:15px;white-space:nowrap}
+.blk{width:100%;border:3px solid var(--edge);border-radius:16px 16px 6px 6px;box-shadow:5px 5px 0 var(--edge);display:flex;justify-content:center;padding-top:10px;font:400 54px/1 "Pirata One",serif;color:var(--ink)}
+.p1 .blk{height:170px;background:var(--gold)}.p2 .blk{height:125px;background:var(--silver)}.p3 .blk{height:90px;background:var(--bronze)}
+.chest{width:64px;height:52px}
+.ghost .who{color:var(--mut)}
+.rest{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:8px;counter-reset:n 3}
+.rest li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 14px;border:3px solid var(--edge);border-radius:14px;background:var(--card);color:var(--cardink)}
+.rest .n{font-weight:800;font-size:20px;text-align:center}
+.rest .t{font-weight:700;font-size:18px}
+.rest .f{font-size:14px;color:var(--mut)}
+.res{font-weight:800;text-align:right;white-space:nowrap}
+.res small{display:block;font-weight:600;font-size:13px;color:var(--mut)}
+.win{color:#048a66}
+:root[data-theme=dark] .win{color:var(--teal)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .win{color:var(--teal)}}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.tally{display:grid;gap:10px}
+.tr{display:grid;grid-template-columns:minmax(5em,7em) minmax(0,1fr) 2em;gap:10px;align-items:center;font-weight:700}
+.rope{height:26px;border:3px solid var(--edge);border-radius:999px;background:repeating-linear-gradient(-45deg,var(--red) 0 10px,#ff7f9c 10px 20px)}
+.num{text-align:right;font-weight:800}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 8px;border-bottom:2px dashed color-mix(in srgb,var(--cardink) 25%,transparent);text-align:left;vertical-align:middle}
+th{font-size:15px;color:var(--mut);font-weight:700}
+.r{text-align:right}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.pend{color:var(--mut);font-style:italic}
+tr.editing td{background:color-mix(in srgb,var(--gold) 35%,transparent)}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.top h2{margin:0}
+.empty{padding:16px;border:3px dashed var(--mut);border-radius:14px;color:var(--mut);font-weight:600}
+.note{font-size:15px;color:var(--mut);margin:12px 0 0}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;border:3px solid #fff;display:none;gap:12px;align-items:center;z-index:9;font-weight:700}
+.toast button{min-height:36px;background:var(--gold);color:var(--ink)}
+footer{padding:22px 0 30px;color:var(--mut);font-size:14px}
+#boat{animation:bob 3.2s ease-in-out infinite;transform-origin:600px 330px}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(8px) rotate(1.5deg)}}
+.pop{position:fixed;inset:0;pointer-events:none;z-index:8}
+@media(prefers-reduced-motion:reduce){#boat{animation:none}}
+@media(max-width:860px){.hero{background:linear-gradient(#5ad1ff,#a9ecff 200px,#0077b6 330px)}.hero svg{height:330px}.hin{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:20px}.hero .title{min-height:280px}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pod{gap:8px;min-height:280px}.blk{font-size:40px}.p1 .blk{height:130px}.p2 .blk{height:96px}.p3 .blk{height:70px}.chest{width:46px;height:38px}.what{white-space:normal}table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:2px dashed var(--mut)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);font-size:14px;text-align:left}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg viewBox="0 0 1200 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00b4d8"/><stop offset="1" stop-color="#0077b6"/></linearGradient>
+      <g id="cloud"><ellipse cx="0" cy="0" rx="46" ry="20" fill="#fff"/><circle cx="-18" cy="-12" r="20" fill="#fff"/><circle cx="14" cy="-16" r="24" fill="#fff"/></g>
+    </defs>
+    <circle cx="1090" cy="80" r="52" fill="#ffd60a" stroke="#1b1b3a" stroke-width="4"/>
+    <use href="#cloud" x="180" y="70"/><use href="#cloud" x="760" y="110" transform="scale(1)"/><use href="#cloud" x="960" y="200"/>
+    <path d="M840 330 Q960 250 1110 330Z" fill="#ffe08a" stroke="#1b1b3a" stroke-width="4"/>
+    <path d="M990 300 Q985 230 1000 175" fill="none" stroke="#8b5a2b" stroke-width="12" stroke-linecap="round"/>
+    <g fill="#06d6a0" stroke="#1b1b3a" stroke-width="3"><path d="M1000 178 Q950 160 925 200 Q960 180 1000 182Z"/><path d="M1000 178 Q1050 155 1080 195 Q1040 178 1000 182Z"/><path d="M1000 178 Q985 130 950 125 Q980 150 998 182Z"/><path d="M1000 178 Q1025 128 1060 130 Q1025 150 1002 182Z"/></g>
+    <path d="M0 318 Q60 300 120 318 T240 318 T360 318 T480 318 T600 318 T720 318 T840 318 T960 318 T1080 318 T1200 318 V440 H0Z" fill="url(#sea)" stroke="#1b1b3a" stroke-width="4"/>
+    <g id="boat">
+      <path d="M440 300 H770 L730 368 H480Z" fill="#9c4a1a" stroke="#1b1b3a" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M448 312 H762" stroke="#ffc300" stroke-width="7"/>
+      <g fill="#1b1b3a"><circle cx="520" cy="338" r="9"/><circle cx="600" cy="338" r="9"/><circle cx="680" cy="338" r="9"/></g>
+      <rect x="598" y="90" width="12" height="212" fill="#6b3410" stroke="#1b1b3a" stroke-width="4"/>
+      <path d="M612 110 Q712 170 612 280Z" fill="#fff" stroke="#1b1b3a" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M596 122 Q500 190 596 270Z" fill="#f4f4f8" stroke="#1b1b3a" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M610 92 L680 100 L672 120 L680 140 L610 132Z" fill="#1b1b3a"/>
+      <circle cx="642" cy="112" r="8" fill="#fff"/><path d="M630 126 l24 6 M654 126 l-24 6" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="640" cy="190" r="22" fill="#ef476f" stroke="#1b1b3a" stroke-width="4"/>
+    </g>
+    <path d="M0 370 Q50 352 100 370 T200 370 T300 370 T400 370 T500 370 T600 370 T700 370 T800 370 T900 370 T1000 370 T1100 370 T1200 370 V440 H0Z" fill="#0096c7" stroke="#1b1b3a" stroke-width="4"/>
+    <path d="M0 405 Q40 392 80 405 T160 405 T240 405 T320 405 T400 405 T480 405 T560 405 T640 405 T720 405 T800 405 T880 405 T960 405 T1040 405 T1120 405 T1200 405 V440 H0Z" fill="#0077b6"/>
+  </svg>
+  <div class="wrap hin">
+    <div class="title">
+      <h1>Pirates!</h1>
+      <span class="tag">Tag everyone before time runs out</span>
+    </div>
+    <div class="card form" id="setup" hidden>
+      <h2>Set up your crews</h2>
+      <div><label for="names">Team names <span class="opt">(one per line)</span></label><textarea id="names" rows="4" placeholder="The Pandas&#10;Cups&#10;Three Apples"></textarea></div>
+      <div class="row"><button type="button" id="add">Add teams</button><span class="opt" id="count"></span></div>
+      <p class="err" id="serr"></p>
+      <ul class="chips" id="chips"></ul>
+      <div class="row"><button type="button" class="b-red" id="start">Start game</button></div>
+    </div>
+    <form class="card form" id="f" autocomplete="off">
+      <h2 id="ftitle">Log a round</h2>
+      <div><label for="team">Pirate team</label><select id="team"></select></div>
+      <p class="done" id="done" hidden>Every crew has sailed! Check the podium, or add another team.</p>
+      <div><label for="first">First on ship <span class="opt">(optional)</span></label><input id="first" placeholder="Player name"></div>
+      <div class="seg" role="group" aria-label="How the round ended">
+        <button type="button" id="mTime" aria-pressed="true">Everyone tagged</button>
+        <button type="button" id="mLeft" aria-pressed="false">Time ran out</button>
+      </div>
+      <div id="wTime"><label for="time">Time to get everyone out</label><input id="time" placeholder="e.g. 2:15 or 58" inputmode="numeric"></div>
+      <div id="wLeft" hidden><label for="left">Players left in the game</label><input id="left" placeholder="e.g. 4" inputmode="numeric"></div>
+      <p class="err" id="err"></p>
+      <div class="row"><button class="b-red" type="submit" id="save">Save round</button><button type="button" id="cancel" hidden>Cancel</button></div>
+    </form>
+  </div>
+</header>
+
+<p class="wrap waitmsg" id="wait" hidden>Add every team, then press Start game. The podium and captain's log appear once the game begins.</p>
+<main class="wrap" id="main">
+  <section class="sec two">
+    <div>
+      <h2>Treasure podium</h2>
+      <div class="pod" id="pod"></div>
+      <ol class="rest" id="rest"></ol>
+      <div class="queue" id="queue"></div>
+      <p class="note">Teams that tag everyone rank first, fastest time on top. Everyone else ranks by fewest players left.</p>
+    </div>
+    <div class="card">
+      <h2>First on ship</h2>
+      <div class="tally" id="tally"></div>
+    </div>
+  </section>
+  <section class="card" style="margin-bottom:24px">
+    <div class="top">
+      <h2>Captain's log</h2>
+      <div class="row">
+        <button class="b-sm" id="teamsBtn">Add or remove teams</button>
+        <button class="b-sm" id="copy">Copy for Excel</button>
+        <button class="b-sm" id="clear">New game</button>
+        <span class="confirm" id="conf">Clear every round?<button class="b-red b-sm" id="yes">Clear</button><button class="b-sm" id="no">Keep</button></span>
+      </div>
+    </div>
+    <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Team</th><th>First on ship</th><th class="r">Result</th><th class="r"></th></tr></thead><tbody id="log"></tbody></table></div>
+    <p class="note" id="srcnote">Example rounds from Pirates.xlsx. Press New game to set up your own teams.</p>
+  </section>
+  <footer>Results save in this browser on this device. Use Copy for Excel to keep a record.</footer>
+</main>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="undo">Undo</button></div>
+<canvas class="pop" id="pop"></canvas>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const parseT=v=>{v=String(v).trim().toLowerCase();if(!v)return null;let m=v.match(/^(\d+)[:.](\d{1,2})$/);if(m)return +m[1]*60+ +m[2];if(/^\d+$/.test(v))return +v;m=v.match(/^(?:(\d+)\s*m[a-z]*)?\s*(?:(\d+)\s*s[a-z]*)?$/);if(m&&(m[1]||m[2]))return (+m[1]||0)*60+(+m[2]||0);return null};
+let uid=1;const R=(team,first,kind,val)=>({id:uid++,team,first,kind,val});
+const SAMPLE=[R('The Pandas','Oscar','left','2'),R('Cups','Markus','left','All remaining'),R('Three Apples','Brody','left','24'),R('The Tokens','Brody','left','18'),R('The Girlies','Markus','left','Lots and lots'),R('Pirates','Elizabeth','left','13'),R('Pirate Token','Brody','time',171),R('Three Pears','Parker','left','4'),R('CMC','Maahir','left','A lot'),R('Three Bears','Parker','left','heaps'),R('Le Chicken','Alfie','time',155),R('Mandys House','Elyssa','time',135),R('CP3','Markus','time',58),R('The Island','',null,null),R('Mandys Sink','Brody','time',39),R('Unicorns','',null,null)];
+const KEY='pirates-scoreboard-v2';
+let S={rounds:SAMPLE,sample:true,phase:'play'};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.rounds))S={rounds:d.rounds,sample:!!d.sample,phase:d.phase||'play'}}catch(e){}
+uid=S.rounds.reduce((m,r)=>Math.max(m,r.id),0)+1;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let mode='time',editing=null,last=null,tt=0;
+
+function setMode(m){mode=m;$('mTime').setAttribute('aria-pressed',m==='time');$('mLeft').setAttribute('aria-pressed',m==='left');$('wTime').hidden=m!=='time';$('wLeft').hidden=m!=='left'}
+$('mTime').onclick=()=>setMode('time');$('mLeft').onclick=()=>setMode('left');
+function clearForm(){editing=null;$('f').reset();$('ftitle').textContent='Log a round';$('save').textContent='Save round';$('cancel').hidden=true;$('err').textContent='';setMode('time');render()}
+$('cancel').onclick=clearForm;
+
+const leftNum=r=>{const n=parseInt(r.val,10);return isNaN(n)?null:n};
+const key=r=>r.kind==='time'?[0,r.val]:leftNum(r)!=null?[1,leftNum(r)]:[2,0];
+const ranked=()=>S.rounds.filter(r=>r.kind).sort((a,b)=>{const x=key(a),y=key(b);return x[0]-y[0]||x[1]-y[1]});
+const resHTML=r=>!r.kind?'<span class="pend">To play</span>':r.kind==='time'?`<span class="win">${fmt(r.val)}</span><small>everyone out</small>`:leftNum(r)!=null?`${leftNum(r)} left<small>${leftNum(r)===1?'player':'players'} still in</small>`:`${esc(r.val)}<small>left</small>`;
+const resPlain=r=>!r.kind?'To play':r.kind==='time'?fmt(r.val)+' (everyone out)':leftNum(r)!=null?leftNum(r)+' left':r.val+' left';
+const chest='<svg class="chest" viewBox="0 0 64 52"><path d="M4 22 Q32 0 60 22Z" fill="#9c4a1a" stroke="#1b1b3a" stroke-width="3"/><rect x="4" y="22" width="56" height="27" rx="3" fill="#b85e24" stroke="#1b1b3a" stroke-width="3"/><path d="M4 30 H60" stroke="#1b1b3a" stroke-width="3"/><rect x="26" y="24" width="12" height="13" rx="2" fill="#ffc300" stroke="#1b1b3a" stroke-width="3"/><circle cx="18" cy="17" r="4" fill="#ffc300"/><circle cx="44" cy="15" r="4" fill="#ffc300"/></svg>';
+
+function places(){const rk=ranked();let pos=0,prev=null;return rk.map((r,i)=>{const k=key(r).join('|');if(k!==prev){pos=i+1;prev=k}return{r,pos:key(r)[0]===2?null:pos}})}
+function render(){
+  const pl=places();
+  const step=(p,cls)=>p?`<div class="step ${cls}">${cls==='p1'?chest:''}<div class="who">${esc(p.r.team)}</div><div class="what">${p.r.kind==='time'?'All out in '+fmt(p.r.val):resPlain(p.r)}</div><div class="blk">${p.pos}</div></div>`:`<div class="step ${cls} ghost"><div class="who">Up for grabs</div><div class="blk">${cls[1]}</div></div>`;
+  $('pod').innerHTML=step(pl[1],'p2')+step(pl[0],'p1')+step(pl[2],'p3');
+  $('rest').innerHTML=pl.slice(3).map(p=>`<li><span class="n">${p.pos??'–'}</span><div><div class="t">${esc(p.r.team)}</div>${p.r.first?`<div class="f">First on ship: ${esc(p.r.first)}</div>`:''}</div><div class="res">${resHTML(p.r)}</div></li>`).join('');
+  const t={};S.rounds.forEach(r=>{const n=(r.first||'').trim();if(n){const k=n.toLowerCase();(t[k]=t[k]||{n,c:0}).c++}});
+  const tl=Object.values(t).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n)),mx=tl[0]?.c||1;
+  $('tally').innerHTML=tl.length?tl.map(x=>`<div class="tr"><span>${esc(x.n)}</span><div class="rope" style="width:${Math.max(14,x.c/mx*100)}%"></div><span class="num">${x.c}</span></div>`).join(''):'<div class="empty">No one yet. Add a name in First on ship when you log a round.</div>';
+  $('log').innerHTML=S.rounds.length?S.rounds.map((r,i)=>`<tr class="${r.id===editing?'editing':''}"><td data-l="Round">${i+1}</td><td data-l="Team"><b>${esc(r.team)}</b></td><td data-l="First on ship">${r.first?esc(r.first):'<span class="pend">–</span>'}</td><td data-l="Result" class="r">${esc(resPlain(r))}</td><td class="r"><div class="acts">${!r.kind?`<button class="b-red b-sm" data-p="${r.id}">Play</button>`:''}<button class="b-sm" data-e="${r.id}">Edit</button><button class="b-sm" data-d="${r.id}" aria-label="Delete ${esc(r.team)}">Delete</button></div></td></tr>`).join(''):'<tr><td colspan="5"><div class="empty">No rounds yet. Log the first pirate team above.</div></td></tr>';
+  const setup=S.phase==='setup';$('setup').hidden=!setup;$('f').hidden=setup;$('main').hidden=setup;$('wait').hidden=!setup;$('start').textContent=S.rounds.some(r=>r.kind)?'Back to the game':'Start game';
+  $('chips').innerHTML=S.rounds.map(r=>`<li class="${r.kind?'sailed':''}">${esc(r.team)}<button type="button" data-x="${r.id}" aria-label="Remove ${esc(r.team)}">×</button></li>`).join('');
+  $('count').textContent=S.rounds.length?S.rounds.length+(S.rounds.length===1?' crew':' crews')+' ready':'';
+  const sel=$('team'),prevSel=sel.value,opts=S.rounds.filter(r=>!r.kind||r.id===editing);
+  sel.innerHTML=opts.map(r=>`<option value="${r.id}">${esc(r.team)}</option>`).join('');
+  if(editing)sel.value=editing;else if(opts.some(r=>r.id==prevSel))sel.value=prevSel;
+  const none=!opts.length;$('done').hidden=!none;sel.disabled=none;$('save').disabled=none;
+  const pend=S.rounds.filter(r=>!r.kind);
+  $('queue').innerHTML=!setup&&pend.length?`<h3>Still to sail (${pend.length})</h3><ul class="chips">${pend.map(r=>`<li>${esc(r.team)}</li>`).join('')}</ul>`:'';
+  $('srcnote').hidden=!S.sample;
+}
+
+$('f').onsubmit=ev=>{
+  ev.preventDefault();
+  const first=$('first').value.trim(),rec=S.rounds.find(r=>r.id==$('team').value);
+  if(!rec){$('err').textContent='Pick the pirate team.';return}const team=rec.team;
+  let val;
+  if(mode==='time'){val=parseT($('time').value);if(val==null){$('err').textContent='Enter a time like 2:15 or 58.';$('time').focus();return}}
+  else{val=$('left').value.trim();if(!val){$('err').textContent='How many players were left?';$('left').focus();return}}
+  const wasEdit=!!editing;Object.assign(rec,{first,kind:mode,val});S.sample=false;
+  save();const top=ranked()[0]===rec;const msg=top?team+' takes the treasure!':(wasEdit?'Updated ':'Saved ')+team;
+  clearForm();toast(msg);if(top)confetti();
+};
+
+$('log').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.d){const i=S.rounds.findIndex(r=>r.id==b.dataset.d);const [gone]=S.rounds.splice(i,1);last={one:gone,i};if(editing===gone.id)clearForm();save();render();toast(gone.team+' walked the plank',true);return}
+  const r=S.rounds.find(x=>x.id==(b.dataset.e||b.dataset.p));if(!r)return;
+  if(S.phase==='setup')S.phase='play';
+  editing=r.kind?r.id:null;render();$('team').value=r.id;$('first').value=r.first||'';setMode(r.kind||'time');
+  $('time').value=r.kind==='time'?fmt(r.val):'';$('left').value=r.kind==='left'?r.val:'';
+  $('ftitle').textContent=r.kind?'Edit round':'Log a round';$('save').textContent=r.kind?'Update round':'Save round';$('cancel').hidden=!r.kind;$('err').textContent='';
+  $('f').scrollIntoView({behavior:'smooth',block:'center'});$('first').focus({preventScroll:true});
+};
+
+function toast(m,undo){$('tmsg').textContent=m;$('undo').style.display=undo?'':'none';$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('toast').style.display='none',undo?6000:2500)}
+$('undo').onclick=()=>{if(!last)return;if(last.one)S.rounds.splice(last.i,0,last.one);else{S.rounds=last.rounds;S.phase='play'}last=null;save();render();$('toast').style.display='none'};
+$('clear').onclick=()=>{$('clear').style.display='none';$('conf').style.display='flex'};
+$('no').onclick=()=>{$('conf').style.display='none';$('clear').style.display=''};
+$('yes').onclick=()=>{last={rounds:S.rounds};S.rounds=[];S.sample=false;S.phase='setup';save();clearForm();$('no').click();toast('New game! Add your teams',true);scrollTo({top:0,behavior:'smooth'});$('names').focus({preventScroll:true})};
+$('add').onclick=()=>{
+  const have=new Set(S.rounds.map(r=>r.team.toLowerCase()));let n=0,dup=0;
+  $('names').value.split(/\n|,/).map(x=>x.trim()).filter(Boolean).forEach(t=>{if(have.has(t.toLowerCase())){dup++;return}have.add(t.toLowerCase());S.rounds.push(R(t,'',null,null));n++});
+  $('serr').textContent=dup?dup+(dup===1?' name was':' names were')+' already in the list.':(n?'':'Type at least one team name.');
+  if(n){S.sample=false;$('names').value='';save();render()}$('names').focus();
+};
+$('names').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('add').click()}};
+$('chips').onclick=e=>{const b=e.target.closest('button[data-x]');if(!b)return;const i=S.rounds.findIndex(r=>r.id==b.dataset.x);const [gone]=S.rounds.splice(i,1);last={one:gone,i};save();render();toast('Removed '+gone.team,true)};
+$('start').onclick=()=>{if(S.rounds.length<2){$('serr').textContent='Add at least two teams to start.';return}S.phase='play';$('serr').textContent='';save();clearForm();toast('Anchors up! Game on');$('f').scrollIntoView({behavior:'smooth',block:'center'})};
+$('teamsBtn').onclick=()=>{editing=null;S.phase='setup';save();clearForm();scrollTo({top:0,behavior:'smooth'})};
+$('copy').onclick=async()=>{
+  const rows=[['Team Name','First On','Time','Players Remaining']].concat(S.rounds.map(r=>[r.team,r.first||'',r.kind==='time'?fmt(r.val):'',r.kind==='time'?0:r.kind==='left'?r.val:'']));
+  try{await navigator.clipboard.writeText(rows.map(r=>r.join('\t')).join('\n'));toast('Copied! Paste into Excel.')}catch(e){toast('Your browser blocked copying.')}
+};
+
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=$('pop'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#ffc300','#ef476f','#06d6a0','#00b4d8','#ffffff'];
+  const P=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:Math.random()*-12-4,s:6+Math.random()*7,c:cols[Math.floor(Math.random()*5)],a:Math.random()*6}));
+  let f=0;(function go(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++f<110)requestAnimationFrame(go);else x.clearRect(0,0,c.width,c.height)})();
+}
+render();
+}
+</script>
+</body>
+</html>
